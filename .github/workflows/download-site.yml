@@ -1,0 +1,31 @@
+name: Publish BD Plus download site
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'download_site/**'
+      - '.github/workflows/download-site.yml'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: bdplus-download-pages
+  cancel-in-progress: true
+jobs:
+  publish:
+    if: github.event.repository.name == 'bd-plus-download'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: download_site
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
